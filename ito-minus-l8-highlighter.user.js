@@ -1,0 +1,179 @@
+// ==UserScript==
+// @author       2god
+// @name         ITO- L8 Portal Highlighter
+// @category     Highlighter
+// @namespace    https://iitc.app/
+// @updateURL    https://github.com/2-god/ito-min-l8-highlighter/raw/main/ito-minus-l8-highlighter.user.js
+// @downloadURL  https://github.com/2-god/ito-min-l8-highlighter/raw/main/ito-minus-l8-highlighter.user.js
+// @version      0.0.1
+// @description  Highlights L8 portals containing an ITO- mod
+// @id           highlight-ito-portals
+// @match        https://intel.ingress.com/*
+// @match        https://intel-x.ingress.com/*
+// @icon         https://www.svgrepo.com/show/352429/search-minus.svg
+// @grant        none
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  function setup() {
+    if (window.plugin.itoMinusL8) return;
+
+    const self = {};
+    window.plugin.itoMinusL8 = self;
+
+    self.enabled = true;
+    self.delay = 1500;
+    self.queue = [];
+    self.queued = new Set();
+    self.checked = new Set();
+    self.matches = new Map();
+    self.pending = null;
+
+    self.layer = new L.LayerGroup().addTo(map);
+    window.addLayerGroup(
+      'ITO- L8 portals',
+      self.layer,
+      true
+    );
+
+    self.isL8 = function (portal) {
+      return portal &&
+        portal.options &&
+        Number(portal.options.level) === 8;
+    };
+
+    self.check = function (guid, details) {
+      const portal = window.portals[guid];
+      self.checked.add(guid);
+
+      const hasItoMinus = details &&
+        Array.isArray(details.mods) &&
+        details.mods.some(mod =>
+          mod && mod.name === 'Ito En Transmuter (-)'
+        );
+
+      const hasItoPlus = details &&
+        Array.isArray(details.mods) &&
+        details.mods.some(mod =>
+          mod && mod.name === 'Ito En Transmuter (+)'
+        );
+
+      if (self.isL8(portal) && hasItoMinus) {
+        const marker = L.circleMarker(portal.getLatLng(), {
+          radius: 19,
+          color: '#00e5ff',
+          weight: 4,
+          fill: false,
+          interactive: false
+        });
+
+        if (self.matches.has(guid)) {
+          self.layer.removeLayer(self.matches.get(guid));
+        }
+
+        self.matches.set(guid, marker);
+        marker.addTo(self.layer);
+      }
+    };
+
+    self.enqueue = function (guid) {
+      if (!self.enabled ||
+          !guid ||
+          self.checked.has(guid) ||
+          self.queued.has(guid)) return;
+
+      const portal = window.portals[guid];
+      if (!self.isL8(portal)) return;
+
+      self.queue.push(guid);
+      self.queued.add(guid);
+      self.process();
+    };
+
+    self.process = function () {
+      if (!self.enabled || self.pending ||
+          !self.queue.length) return;
+
+      const guid = self.queue.shift();
+      self.pending = guid;
+
+      portalDetail.request(guid);
+    };
+
+    self.onDetails = function (data) {
+      if (!data || !data.guid || !data.details) return;
+
+      self.check(data.guid, data.details);
+
+      if (self.pending === data.guid) {
+        self.pending = null;
+        self.queued.delete(data.guid);
+      }
+
+      if (self.queue.length) {
+        setTimeout(self.process, self.delay);
+      }
+    };
+
+    self.scan = function () {
+      if (!self.enabled) return;
+
+      const bounds = map.getBounds();
+
+      Object.keys(portals).forEach(guid => {
+        const portal = portals[guid];
+
+        if (self.isL8(portal) &&
+            bounds.contains(portal.getLatLng())) {
+          self.enqueue(guid);
+        }
+      });
+    };
+
+    self.toggle = function () {
+      self.enabled = !self.enabled;
+
+      if (self.enabled) {
+        self.scan();
+      } else {
+        self.layer.clearLayers();
+        self.matches.clear();
+        self.queue = [];
+        self.queued.clear();
+        self.checked.clear();
+        self.pending = null;
+      }
+
+      this.textContent =
+        'ITO- L8: ' + (self.enabled ? 'ON' : 'OFF');
+    };
+
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'ITO- L8: ON';
+
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      self.toggle.call(this);
+    });
+
+    const item = document.createElement('li');
+    item.appendChild(link);
+    document.querySelector('#toolbox').appendChild(item);
+
+    window.addHook('portalDetailLoaded', self.onDetails);
+
+    map.on('moveend', self.scan);
+    self.scan();
+
+    console.log('[ITO- L8] Loaded');
+  }
+
+  if (window.iitcLoaded) {
+    setup();
+  } else {
+    window.addHook('iitcLoaded', setup);
+  }
+})();
