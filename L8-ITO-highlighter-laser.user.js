@@ -5,7 +5,7 @@
 // @namespace      https://iitc.app/
 // @updateURL      https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITO-highlighter-laser.user.js
 // @downloadURL    https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITO-highlighter-laser.user.js
-// @version        0.3.0
+// @version        0.3.1
 // @description    Draws a ring around L8 portals that have an Ito En Transmuter (+/-) mod installed, with laser beams when a check finishes
 // @id             highlight-ito-portals-laser
 // @match          https://intel.ingress.com/*
@@ -588,10 +588,14 @@ function wrapper(plugin_info) {
 } // wrapper end
 
 // inject code into site context
-const script = document.createElement('script');
-const info = {};
-if (typeof GM_info !== 'undefined' && GM_info && GM_info.script) {
-  info.script = { version: GM_info.script.version, name: GM_info.script.name, description: GM_info.script.description };
-}
-script.appendChild(document.createTextNode('(' + wrapper + ')(' + JSON.stringify(info) + ');'));
-(document.body || document.head || document.documentElement).appendChild(script);
+// (inside a function: IITC Mobile runs all plugins in one global scope, where a top-level
+// `const script` clashes with the `var script` every other plugin declares and stops this file from loading)
+(function () {
+  const script = document.createElement('script');
+  const info = {};
+  if (typeof GM_info !== 'undefined' && GM_info && GM_info.script) {
+    info.script = { version: GM_info.script.version, name: GM_info.script.name, description: GM_info.script.description };
+  }
+  script.appendChild(document.createTextNode('(' + wrapper + ')(' + JSON.stringify(info) + ');'));
+  (document.body || document.head || document.documentElement).appendChild(script);
+})();
