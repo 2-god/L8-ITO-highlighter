@@ -3,14 +3,14 @@
 // @name         L8 ITO Portal Highlighter
 // @category     Highlighter
 // @namespace    https://iitc.app/
-// @updateURL    https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITI-highlighter.user.js
-// @downloadURL  https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITI-highlighter.user.js
+// @updateURL    https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITO-highlighter.user.js
+// @downloadURL  https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITO-highlighter.user.js
 // @version      0.0.3
 // @description  Highlights L8 portals containing an ITO mod
 // @id           highlight-ito-portals
 // @match        https://intel.ingress.com/*
 // @match        https://intel-x.ingress.com/*
-// @icon         https://www.svgrepo.com/show/352429/search-minus.svg
+// @icon         https://github.com/2-god/L8-ITO-highlighter/raw/main/ito.svg
 // @grant        none
 // ==/UserScript==
 
