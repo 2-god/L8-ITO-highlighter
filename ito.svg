@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="64" height="64">
-  <g fill="#FFFFFF">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64">
+  <g fill="#000000">
     <!-- Center 4-diamond cluster -->
     <polygon points="50,41 53.5,44.5 50,48 46.5,44.5" />
     <polygon points="55.5,46.5 59,50 55.5,53.5 52,50" />
