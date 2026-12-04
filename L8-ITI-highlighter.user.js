@@ -1,12 +1,12 @@
 // ==UserScript==
 // @author       2god
-// @name         ITO- L8 Portal Highlighter
+// @name         L8 ITO Portal Highlighter
 // @category     Highlighter
 // @namespace    https://iitc.app/
-// @updateURL    https://github.com/2-god/ito-min-l8-highlighter/raw/main/ito-minus-l8-highlighter.user.js
-// @downloadURL  https://github.com/2-god/ito-min-l8-highlighter/raw/main/ito-minus-l8-highlighter.user.js
-// @version      0.0.1
-// @description  Highlights L8 portals containing an ITO- mod
+// @updateURL    https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITI-highlighter.user.js
+// @downloadURL  https://github.com/2-god/L8-ITO-highlighter/raw/main/L8-ITI-highlighter.user.js
+// @version      0.0.2
+// @description  Highlights L8 portals containing an ITO mod
 // @id           highlight-ito-portals
 // @match        https://intel.ingress.com/*
 // @match        https://intel-x.ingress.com/*
